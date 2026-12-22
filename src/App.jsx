@@ -56,7 +56,63 @@ function Admin() {
  const save=async(e)=>{e.preventDefault();setBusy(true);const d={...editing,name:editing.title,price:Number(editing.price),features:(editing.featuresText||'').split('\n').map(x=>x.trim()).filter(Boolean)};delete d.featuresText;let result=editing.id?await supabase.from('packages').update(d).eq('id',editing.id):await supabase.from('packages').insert(d);setNotice(result.error?.message||'บันทึกข้อมูลเรียบร้อย');setEditing(null);await load();setBusy(false)}
  const remove=async(id)=>{if(!confirm('ยืนยันลบแพ็กเกจนี้?'))return;const {error}=await supabase.from('packages').delete().eq('id',id);setNotice(error?.message||'ลบเรียบร้อย');load()}
  const upload=async(file)=>{if(!file)return;setBusy(true);const ext=file.name.split('.').pop();const path=`${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;const {error}=await supabase.storage.from('package-images').upload(path,file,{upsert:false});if(error)setNotice(error.message);else{const {data}=supabase.storage.from('package-images').getPublicUrl(path);setEditing(v=>({...v,cover:data.publicUrl}));setNotice('อัปโหลดภาพแล้ว อย่าลืมกดบันทึกแพ็กเกจ')}setBusy(false)}
- if(!isConfigured)return <><Header/><div className="admin-wrap"><div className="admin-card"><ShieldCheck size={32}/><h1>ตั้งค่าระบบก่อนใช้งาน</h1><p>ยังไม่ได้เชื่อมต่อ Supabase กรุณาสร้างโปรเจกต์และใส่ค่า Environment Variables ตามคู่มือ README_TH.md ก่อนเข้าสู่ระบบ Admin</p></div></div><Footer/></>
- return <><Header/><main className="admin-wrap"><div className="admin-top"><div><div className="eyebrow">CONTENT MANAGEMENT</div><h1>จัดการเว็บไซต์</h1></div>{session&&<button className="button outline dark-outline" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> ออกจากระบบ</button>}</div>{notice&&<div className="notice">{notice}</div>}{!session?<form className="admin-card login-form" onSubmit={login}><ShieldCheck size={32}/><h2>Admin Login</h2><label>อีเมล<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>รหัสผ่าน<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button className="button gold" disabled={busy}>เข้าสู่ระบบ</button></form>:<><div className="admin-toolbar"><h2>แพ็กเกจทั้งหมด ({rows.length})</h2><button className="button gold" onClick={()=>setEditing({...blank})}><Plus size={17}/> เพิ่มแพ็กเกจ</button></div>{editing&&<form className="editor" onSubmit={save}><h2>{editi
+ if(!isConfigured)return <><Header/><div className="admin-wrap"><div className="admin-card"><ShieldCheck size={32}/><h1>ตั้งค่าระบบก่อนใช้งาน</h1><p>ยังไม่ได้เชื่อมต่อ Supabase กรุณาตั้งค่า Environment Variables ก่อนเข้าสู่ระบบ Admin</p></div></div><Footer/></>
+
+return <><Header/><main className="admin-wrap">
+<div className="admin-top">
+  <div><div className="eyebrow">CONTENT MANAGEMENT</div><h1>จัดการเว็บไซต์</h1></div>
+  {session&&<button className="button outline dark-outline" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> ออกจากระบบ</button>}
+</div>
+{notice&&<div className="notice">{notice}</div>}
+
+{!session?<form className="admin-card login-form" onSubmit={login}>
+  <ShieldCheck size={32}/><h2>Admin Login</h2>
+  <label>อีเมล<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label>
+  <label>รหัสผ่าน<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>
+  <button className="button gold" disabled={busy}>เข้าสู่ระบบ</button>
+</form>:<>
+  <div className="admin-toolbar">
+    <h2>แพ็กเกจทั้งหมด ({rows.length})</h2>
+    <button className="button gold" onClick={()=>setEditing({...blank})}><Plus size={17}/> เพิ่มแพ็กเกจ</button>
+  </div>
+
+  {editing&&<form className="editor" onSubmit={save}>
+    <h2>{editing.id?'แก้ไขแพ็กเกจ':'เพิ่มแพ็กเกจใหม่'}</h2>
+    <div className="form-grid">
+      <label>ชื่อหมวดหมู่<input value={editing.title} onChange={e=>setEditing({...editing,title:e.target.value})} required/></label>
+      <label>Slug สำหรับลิงก์<input value={editing.slug} onChange={e=>setEditing({...editing,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-')})} placeholder="wedding" required/><small>ลิงก์จะเป็น /p/slug</small></label>
+      <label>หัวข้อแพ็กเกจ<input value={editing.subtitle} onChange={e=>setEditing({...editing,subtitle:e.target.value})} required/></label>
+      <label>ราคา (บาท)<input type="number" value={editing.price} onChange={e=>setEditing({...editing,price:e.target.value})} required/></label>
+      <label>หน่วยราคา<input value={editing.unit||''} onChange={e=>setEditing({...editing,unit:e.target.value})}/></label>
+      <label>ลำดับการแสดง<input type="number" value={editing.sort_order||0} onChange={e=>setEditing({...editing,sort_order:Number(e.target.value)})}/></label>
+      <label className="full">รายละเอียด<textarea rows="3" value={editing.description||''} onChange={e=>setEditing({...editing,description:e.target.value})}/></label>
+      <label className="full">สิ่งที่ลูกค้าจะได้รับ (1 บรรทัดต่อ 1 รายการ)<textarea rows="4" value={editing.featuresText??(editing.features||[]).join('\n')} onChange={e=>setEditing({...editing,featuresText:e.target.value})}/></label>
+      <label className="full">URL รูปหน้าปก<input value={editing.cover||''} onChange={e=>setEditing({...editing,cover:e.target.value})}/></label>
+      <label className="full upload-label"><Upload size={17}/> อัปโหลดรูปภาพ<input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0])}/></label>
+      <label className="check-label"><input type="checkbox" checked={editing.active!==false} onChange={e=>setEditing({...editing,active:e.target.checked})}/> เผยแพร่บนเว็บไซต์</label>
+    </div>
+    {editing.cover&&<img className="preview-image" src={editing.cover} alt="preview"/>}
+    <div className="editor-actions">
+      <button type="button" className="button outline dark-outline" onClick={()=>setEditing(null)}>ยกเลิก</button>
+      <button className="button gold" disabled={busy}>บันทึก</button>
+    </div>
+  </form>}
+
+  <div className="admin-list">
+    {rows.map(row=><div className="admin-row" key={row.id}>
+      <img src={row.cover} alt=""/>
+      <div className="admin-row-info">
+        <b>{row.title} — {row.subtitle}</b>
+        <small>฿{Number(row.price).toLocaleString('th-TH')} · /p/{row.slug} · {row.active?'เผยแพร่':'ซ่อน'}</small>
+        <Link to={`/p/${row.slug}`} target="_blank">เปิดหน้าลูกค้า <ArrowUpRight size={13}/></Link>
+      </div>
+      <button aria-label="แก้ไข" onClick={()=>setEditing({...row,featuresText:(row.features||[]).join('\n')})}><Pencil/></button>
+      <button aria-label="ลบ" onClick={()=>remove(row.id)}><Trash2/></button>
+    </div>)}
+  </div>
+</>}
+</main><Footer/></>
 }
+
 export default function App(){return <Routes><Route path="/" element={<Home/>}/><Route path="/p/:slug" element={<PackageDetail/>}/><Route path="/admin" element={<Admin/>}/></Routes>}
+
