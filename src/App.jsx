@@ -117,7 +117,6 @@ function Admin() {
     </div>
   </article>)}
 </div>
-</main>
 <Footer/>
 </>
 }
