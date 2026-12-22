@@ -3,6 +3,7 @@ import { Routes, Route, Link, useParams } from 'react-router-dom'
 import { Camera, Menu, X, ArrowUpRight, Instagram, Facebook, MessageCircle, ShieldCheck, Plus, Pencil, Trash2, LogOut, Upload, Image as ImageIcon } from 'lucide-react'
 import { supabase, isConfigured } from './supabase'
 import heroBanner from './ปกเฟซ2.jpg'
+import logo from './LOGO ช่างภาพขาว.png'
 
 const demoPackages = [
   { id:'demo-wedding', slug:'wedding', title:'Wedding', subtitle:'บันทึกทุกช่วงเวลาสำคัญของวันแต่งงาน', price:'4,990', unit:'เริ่มต้น', description:'บริการถ่ายภาพงานแต่งงาน เก็บภาพบรรยากาศ พิธีการ และช่วงเวลาสำคัญอย่างเป็นธรรมชาติ', features:['ช่างภาพ 1 คน','ถ่ายภาพต่อเนื่องตามแพ็กเกจ','คัดเลือกและปรับแต่งภาพ','ส่งไฟล์ภาพออนไลน์'], cover:'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85', active:true },
@@ -27,9 +28,13 @@ function usePackages() {
 
 function Header() {
   const [open,setOpen] = useState(false)
-  return <header className="header"><Link to="/" className="brand"><span>KHASAN</span><small>PHOTOGRAPHY</small></Link><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label="เปิดเมนู">{open?<X/>:<Menu/>}</button><nav className={open?'nav open':'nav'}><a href="/#services" onClick={()=>setOpen(false)}>บริการ</a><a href="/#portfolio" onClick={()=>setOpen(false)}>ผลงาน</a><a href="/#contact" onClick={()=>setOpen(false)}>ติดต่อ</a><Link className="nav-cta" to="/admin" onClick={()=>setOpen(false)}>Admin</Link></nav></header>
+  return <header className="header"><Link to="/" className="brand">
+  <img src={logo} alt="KHASAN PHOTOGRAPHY" className="site-logo" />
+</Link><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label="เปิดเมนู">{open?<X/>:<Menu/>}</button><nav className={open?'nav open':'nav'}><a href="/#services" onClick={()=>setOpen(false)}>บริการ</a><a href="/#portfolio" onClick={()=>setOpen(false)}>ผลงาน</a><a href="/#contact" onClick={()=>setOpen(false)}>ติดต่อ</a><Link className="nav-cta" to="/admin" onClick={()=>setOpen(false)}>Admin</Link></nav></header>
 }
-function Footer(){return <footer className="footer" id="contact"><div><div className="brand footer-brand"><span>KHASAN</span><small>PHOTOGRAPHY</small></div><p>เก็บทุกความทรงจำ ให้เป็นภาพที่มีความหมาย</p></div><div className="socials"><a href="https://facebook.com/" target="_blank" rel="noreferrer"><Facebook/></a><a href="https://line.me/" target="_blank" rel="noreferrer"><MessageCircle/></a><a href="https://instagram.com/" target="_blank" rel="noreferrer"><Instagram/></a></div><small>© {new Date().getFullYear()} Khasan Photography. All rights reserved.</small></footer>}
+function Footer(){return <footer className="footer" id="contact"><div><div className="brand footer-brand">
+  <img src={logo} alt="KHASAN PHOTOGRAPHY" className="site-logo" />
+</div><p>เก็บทุกความทรงจำ ให้เป็นภาพที่มีความหมาย</p></div><div className="socials"><a href="https://facebook.com/" target="_blank" rel="noreferrer"><Facebook/></a><a href="https://line.me/" target="_blank" rel="noreferrer"><MessageCircle/></a><a href="https://instagram.com/" target="_blank" rel="noreferrer"><Instagram/></a></div><small>© {new Date().getFullYear()} Khasan Photography. All rights reserved.</small></footer>}
 function ContactButtons(){return <div className="contact-actions"><a className="button gold" href="https://line.me/" target="_blank" rel="noreferrer">ติดต่อผ่าน LINE <ArrowUpRight size={17}/></a><a className="button outline" href="https://facebook.com/" target="_blank" rel="noreferrer">Facebook <ArrowUpRight size={17}/></a></div>}
 function PackageCard({item}) { return <article className="package-card"><Link to={`/p/${item.slug}`} className="package-image"><img src={item.cover || ''} alt={item.title}/><span>ดูรายละเอียด <ArrowUpRight size={16}/></span></Link><div className="package-info"><div className="eyebrow">{item.title}</div><h3>{item.subtitle}</h3><p className="price">฿{Number(item.price||0).toLocaleString('th-TH')} <small>{item.unit||'เริ่มต้น'}</small></p><Link className="text-link" to={`/p/${item.slug}`}>ดูแพ็กเกจ <ArrowUpRight size={16}/></Link></div></article> }
 function Home() {
