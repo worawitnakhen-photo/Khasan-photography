@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Routes, Route, Link, useParams } from 'react-router-dom'
 import { Camera, Menu, X, ArrowUpRight, Instagram, Facebook, MessageCircle, ShieldCheck, Plus, Pencil, Trash2, LogOut, Upload, Image as ImageIcon } from 'lucide-react'
 import { supabase, isConfigured } from './supabase'
-import heroBanner from './ปกเฟซ2.webp'
+import heroBanner from './ปกเฟซ2.jpg'
 
 const demoPackages = [
   { id:'demo-wedding', slug:'wedding', title:'Wedding', subtitle:'บันทึกทุกช่วงเวลาสำคัญของวันแต่งงาน', price:'4,990', unit:'เริ่มต้น', description:'บริการถ่ายภาพงานแต่งงาน เก็บภาพบรรยากาศ พิธีการ และช่วงเวลาสำคัญอย่างเป็นธรรมชาติ', features:['ช่างภาพ 1 คน','ถ่ายภาพต่อเนื่องตามแพ็กเกจ','คัดเลือกและปรับแต่งภาพ','ส่งไฟล์ภาพออนไลน์'], cover:'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85', active:true },
